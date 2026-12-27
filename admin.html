@@ -2538,7 +2538,12 @@ function saveProduct() {
   persistData(); // Guardar en el almacenamiento del navegador inmediatamente
   closeEditor();
   renderProducts();
-  showToast(editingProductId !== null ? `"${name}" guardado y sincronizado.` : `"${name}" agregado al catálogo.`, 'success');
+  showToast(
+    ghIsConfigured()
+      ? `"${name}" guardado. Publicando en la web…`
+      : `"${name}" guardado en este navegador (conectá GitHub para subirlo a la web).`,
+    'success'
+  );
 }
 
 function getNextId() {
@@ -3007,22 +3012,24 @@ function ghApiUrl(path) {
   const enc = path.split('/').map(encodeURIComponent).join('/');
   return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${enc}`;
 }
-function ghHeaders() {
-  return {
+let ghLastError = '';
+function ghHeaders(isWrite = false) {
+  const h = {
     'Authorization': `Bearer ${ghGetConfig().token}`,
-    'Accept': 'application/vnd.github+json',
-    'Content-Type': 'application/json'
+    'Accept': 'application/vnd.github+json'
   };
+  if (isWrite) h['Content-Type'] = 'application/json';
+  return h;
 }
 async function ghGetFile(path) {
   const c = ghGetConfig();
-  const res = await fetch(`${ghApiUrl(path)}?ref=${encodeURIComponent(c.branch || 'main')}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
+  const res = await fetch(`${ghApiUrl(path)}?ref=${encodeURIComponent(c.branch || 'main')}&t=${Date.now()}`, { headers: ghHeaders(false) });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(ghErrorText(res.status));
   const json = await res.json();
   // Si el archivo pesa >1MB GitHub omite content; leer blob si hace falta
   if (json && !json.content && json.sha) {
-    const bRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/git/blobs/${json.sha}`, { headers: ghHeaders(), cache: 'no-store' });
+    const bRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/git/blobs/${json.sha}`, { headers: ghHeaders(false) });
     if (bRes.ok) {
       const bJson = await bRes.json();
       json.content = bJson.content;
@@ -3039,7 +3046,7 @@ async function ghPutFile(path, base64Content, message, sha, autoFetchSha = false
   }
   const body = { message, content: base64Content, branch: c.branch || 'main' };
   if (useSha) body.sha = useSha;
-  const res = await fetch(ghApiUrl(path), { method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body) });
+  const res = await fetch(ghApiUrl(path), { method: 'PUT', headers: ghHeaders(true), body: JSON.stringify(body) });
   if (!res.ok) throw new Error(ghErrorText(res.status));
   return res.json();
 }
@@ -3091,7 +3098,7 @@ function ghSetStatus(state, text) {
     } else if (state === 'pending') {
       sideText.textContent = `Cambios pendientes para ${cfg.owner}/${cfg.repo}…`;
     } else if (state === 'error') {
-      sideText.textContent = 'Hubo un problema al publicar. Tocá Configurar para revisar.';
+      sideText.textContent = ghLastError || 'Hubo un problema al publicar. Tocá Configurar para revisar.';
     } else {
       sideText.textContent = `Conectado a ${cfg.owner}/${cfg.repo} (${cfg.branch || 'main'}). Todo cambio se publica solo.`;
     }
@@ -3128,13 +3135,15 @@ function ghPublishNow(manual) {
           const again = await ghGetFile('products.js');
           await ghPutFile('products.js', ghB64FromText(content), 'Actualizar catálogo desde el admin', again && again.sha);
         }
+        ghLastError = '';
         ghSetStatus('idle', '● Publicado ✓');
         showToast('✓ Publicado en GitHub. Tu página se actualiza en ~30-60 segundos.', 'success');
       }
     } catch (err) {
       console.error(err);
+      ghLastError = err.message || 'No se pudo publicar.';
       ghSetStatus('error');
-      showToast(err.message || 'No se pudo publicar.', 'error');
+      showToast(ghLastError, 'error');
     } finally {
       ghPublishing = false;
       if (ghPendingAgain) { ghPendingAgain = false; ghSchedulePublish(); }
@@ -3147,8 +3156,15 @@ function ghSchedulePublish() {
   if (!ghIsConfigured()) { ghSetStatus('off'); return; }
   ghSetStatus('pending');
   clearTimeout(ghPublishTimer);
-  ghPublishTimer = setTimeout(() => ghPublishNow(false), 1200);
+  ghPublishTimer = setTimeout(() => { ghPublishTimer = null; ghPublishNow(false); }, 300);
 }
+
+window.addEventListener('beforeunload', e => {
+  if (ghPublishing || ghPublishTimer) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
 
 /* ---------- Traer últimos cambios desde GitHub (útil entre celular y PC) ---------- */
 async function ghSyncFromRemote(silent = true) {
@@ -3183,7 +3199,7 @@ async function ghSyncFromRemote(silent = true) {
       ghSetStatus('idle', '● Sincronizado ✓');
       showToast('✓ Catálogo actualizado con los últimos cambios de GitHub.', 'success');
     } else if (localTime > remoteTime) {
-      ghSetStatus('pending');
+      ghSchedulePublish();
     }
   } catch (err) {
     console.warn('Error al sincronizar desde GitHub:', err);
@@ -3415,7 +3431,7 @@ async function openRepoImagePicker(onSelect) {
   if (ghIsConfigured()) {
     try {
       const c = ghGetConfig();
-      const res = await fetch(`${ghApiUrl('assets/bolsos')}?ref=${encodeURIComponent(c.branch || 'main')}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
+      const res = await fetch(`${ghApiUrl('assets/bolsos')}?ref=${encodeURIComponent(c.branch || 'main')}&t=${Date.now()}`, { headers: ghHeaders(false) });
       if (res.ok) {
         const items = await res.json();
         if (Array.isArray(items)) {
@@ -3511,10 +3527,13 @@ function ghOpenConfig() {
       if (!cfg.owner || !cfg.repo || !cfg.token) { showToast('Completá usuario, repositorio y token.', 'error'); return; }
       localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
       try {
-        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, { headers: ghHeaders() });
+        const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}`, { headers: ghHeaders(false) });
         if (!res.ok) throw new Error(ghErrorText(res.status));
         const info = await res.json();
         if (info.permissions && info.permissions.push === false) throw new Error(ghErrorText(403));
+        // Verificar también acceso real a Contents API
+        const testContents = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/?ref=${encodeURIComponent(info.default_branch || cfg.branch || 'main')}`, { headers: ghHeaders(false) });
+        if (testContents.status === 403 || testContents.status === 401) throw new Error(ghErrorText(testContents.status));
         if (info.default_branch && (!prevCfg.branch || cfg.branch === 'main')) {
           cfg.branch = info.default_branch;
         } else if (!cfg.branch) {
