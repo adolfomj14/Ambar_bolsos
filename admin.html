@@ -3009,7 +3009,9 @@ function ghTextFromB64(b64) {
 }
 function ghApiUrl(path) {
   const c = ghGetConfig();
-  const enc = path.split('/').map(encodeURIComponent).join('/');
+  const base = (c.basePath || '').replace(/^\/+|\/+$/g, '');
+  const full = base ? `${base}/${path}` : path;
+  const enc = full.split('/').map(encodeURIComponent).join('/');
   return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${enc}`;
 }
 let ghLastError = '';
@@ -3538,6 +3540,22 @@ function ghOpenConfig() {
           cfg.branch = info.default_branch;
         } else if (!cfg.branch) {
           cfg.branch = 'main';
+        }
+        // Detectar si products.js está en raíz o dentro de una subcarpeta (ej. Inventario_bolsos/)
+        cfg.basePath = '';
+        if (testContents.ok) {
+          const rootItems = await testContents.json();
+          const hasRootPjs = Array.isArray(rootItems) && rootItems.some(it => it.name === 'products.js');
+          if (!hasRootPjs) {
+            const treeRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/git/trees/${encodeURIComponent(cfg.branch)}?recursive=1`, { headers: ghHeaders(false) });
+            if (treeRes.ok) {
+              const treeData = await treeRes.json();
+              const found = (treeData.tree || []).find(t => t.path === 'products.js' || t.path.endsWith('/products.js'));
+              if (found && found.path.includes('/')) {
+                cfg.basePath = found.path.slice(0, found.path.lastIndexOf('/'));
+              }
+            }
+          }
         }
         localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
         ov.style.display = 'none';
