@@ -1,7 +1,7 @@
 /**
  * ÁMBAR — Bolsos & Carteras
  * Generado por el Panel de Administración ÁMBAR
- * Fecha: 17/11/2026, 06:48:17
+ * Fecha: 26/12/2026, 10:38:21
  *
  * Para actualizar el catálogo:
  * 1. Descargá este archivo
@@ -13,6 +13,7 @@ window.CATALOG_DATA = {
   settings: {
     brandName: "ÁMBAR",
     tagline: "Colección 2026",
+    logoImage: "assets/logo.jpg",
     heroTitle: "El bolso que complementa tu esencia",
     heroTitleHighlight: "esencia",
     heroSubtitle: "Estilo y practicidad en uno.",
