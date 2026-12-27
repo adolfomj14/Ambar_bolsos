@@ -1,7 +1,7 @@
 /**
  * ÁMBAR — Bolsos & Carteras
  * Generado por el Panel de Administración ÁMBAR
- * Fecha: 26/12/2026, 10:40:30
+ * Fecha: 26/12/2026, 10:40:36
  *
  * Para actualizar el catálogo:
  * 1. Descargá este archivo
@@ -9,7 +9,7 @@
  */
 
 window.CATALOG_DATA = {
-  _savedAt: 1798342829148,
+  _savedAt: 1798342834940,
   settings: {
     brandName: "ÁMBAR",
     tagline: "Colección 2026",
@@ -464,7 +464,7 @@ window.CATALOG_DATA = {
       discount: 0,
       promoPrice: null,
       stock: null,
-      visible: true,
+      visible: false,
       desc: "Brillo y elegancia en cada salida. Este bolso metalizado destaca por su original diseño con base ondulada tipo nube y una deslumbrante hebilla de pedrería al frente. Por dentro cuenta con un compartimento principal amplio y cómodo para llevar todo lo que necesitas con estilo. ¡El accesorio perfecto para robarte todas las miradas!",
       material: [
         "Cuerina texturizada"
