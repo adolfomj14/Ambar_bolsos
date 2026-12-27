@@ -1,7 +1,7 @@
 /**
  * ÁMBAR — Bolsos & Carteras
  * Generado por el Panel de Administración ÁMBAR
- * Fecha: 26/12/2026, 11:07:49
+ * Fecha: 26/12/2026, 11:07:53
  *
  * Para actualizar el catálogo:
  * 1. Descargá este archivo
