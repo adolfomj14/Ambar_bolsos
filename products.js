@@ -1,7 +1,7 @@
 /**
  * ÁMBAR — Bolsos & Carteras
  * Generado por el Panel de Administración ÁMBAR
- * Fecha: 26/12/2026, 11:05:07
+ * Fecha: 26/12/2026, 11:07:48
  *
  * Para actualizar el catálogo:
  * 1. Descargá este archivo
@@ -9,7 +9,7 @@
  */
 
 window.CATALOG_DATA = {
-  _savedAt: 1798342874221,
+  _savedAt: 1798344081943,
   settings: {
     brandName: "ÁMBAR",
     tagline: "Colección 2026",
@@ -142,8 +142,8 @@ window.CATALOG_DATA = {
       category: "Bolso de mano",
       badge: "Edición Limitada",
       price: 50000,
-      discount: 0,
-      promoPrice: null,
+      discount: 20,
+      promoPrice: 40000,
       stock: null,
       visible: true,
       desc: "Este bolso de diseño moderno cuenta con un compartimento principal muy amplio y un práctico bolsillo secreto interior para mantener tus pertenencias organizadas y seguras. Lo mejor es que se adapta a tu estilo gracias a sus dos opciones intercambiables: una elegante correa de cadena dorada para la noche y una correa ajustable de tela para un look más casual y cómodo durante el día. ¡Imprescindible en tu armario!",
@@ -231,7 +231,7 @@ window.CATALOG_DATA = {
       subtitle: "Este bolso estructurado y acolchado es perfecto para destacar en cualquier ocasión.",
       category: "Bolso de mano",
       badge: "New",
-      price: 40000,
+      price: 30000,
       discount: 0,
       promoPrice: null,
       stock: null,
