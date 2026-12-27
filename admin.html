@@ -960,7 +960,8 @@
       .form-row { grid-template-columns: 1fr; }
       .form-row.three { grid-template-columns: 1fr 1fr; }
       .editor-panel { width: 100%; max-width: 100%; }
-      .topbar-right .btn-outline { display: none; }
+      .topbar-right { gap: 6px; }
+      .topbar-right .btn-hide-mobile { display: none; }
       .image-slots { grid-template-columns: repeat(2, 1fr); }
       .stats-bar .stat-card { min-width: 100px; }
       .config-card { padding: 18px; }
@@ -981,6 +982,85 @@
     .flex-center { display: flex; align-items: center; justify-content: center; }
     .gap-8 { gap: 8px; }
     .divider { border: none; border-top: 1px solid var(--gray-light); margin: 20px 0; }
+    /* Barra de herramientas y filtros de productos */
+    .products-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+      background: var(--white); padding: 12px 16px;
+      border-radius: var(--radius); border: 1px solid var(--gray-light);
+      box-shadow: var(--shadow-sm);
+    }
+    .search-box { position: relative; flex: 1; min-width: 210px; max-width: 340px; }
+    .search-box input { padding-left: 34px; background: var(--cream); }
+    .search-box::before {
+      content: '🔍'; position: absolute; left: 10px; top: 50%;
+      transform: translateY(-50%); font-size: .85rem; pointer-events: none;
+    }
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .filter-pill {
+      background: var(--cream); border: 1.5px solid var(--gray-light);
+      color: var(--gray); font-size: .75rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 99px; cursor: pointer; transition: all .2s;
+    }
+    .filter-pill:hover { border-color: var(--gold); color: var(--black); }
+    .filter-pill.active { background: var(--terracotta); border-color: var(--terracotta); color: #fff; }
+
+    /* Banner guía de publicación automática */
+    .gh-connect-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      background: linear-gradient(135deg, #fff8f0 0%, #fdf2e9 100%);
+      border: 1.5px solid rgba(140,74,47,.3); border-radius: var(--radius);
+      padding: 14px 18px; margin-bottom: 18px;
+    }
+    .gh-connect-banner h4 { margin: 0 0 2px; font-size: .92rem; color: var(--terracotta-dark); }
+    .gh-connect-banner p { margin: 0; font-size: .8rem; color: var(--gray); line-height: 1.45; }
+
+    /* Controles por slot de foto */
+    .slot-overlay-actions {
+      position: absolute; bottom: 6px; right: 6px; left: 6px;
+      display: flex; justify-content: space-between; gap: 4px; pointer-events: none;
+    }
+    .slot-mini-group { display: flex; gap: 3px; pointer-events: auto; }
+    .slot-mini-btn {
+      background: rgba(13,13,13,.72); color: #fff; border: none;
+      width: 24px; height: 24px; border-radius: 6px; font-size: .72rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background .15s;
+    }
+    .slot-mini-btn:hover { background: var(--terracotta); }
+    .slot-mini-btn.is-cover { background: var(--terracotta); }
+    .photos-toolbar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px;
+    }
+
+    /* Vista previa de imagen en Configuración */
+    .cfg-img-row {
+      display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    }
+    .cfg-img-thumb {
+      width: 68px; height: 68px; border-radius: 10px; object-fit: cover;
+      border: 1.5px solid var(--gray-light); background: var(--cream); flex-shrink: 0;
+    }
+    .cfg-img-controls { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 8px; }
+    .cfg-img-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Galería modal de fotos existentes */
+    .repo-gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+      gap: 10px; max-height: 55vh; overflow-y: auto; padding: 4px;
+    }
+    .repo-gallery-item {
+      border: 2px solid var(--gray-light); border-radius: 8px; overflow: hidden;
+      cursor: pointer; background: var(--cream); transition: transform .15s, border-color .15s;
+      display: flex; flex-direction: column;
+    }
+    .repo-gallery-item:hover { border-color: var(--terracotta); transform: translateY(-2px); }
+    .repo-gallery-item img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+    .repo-gallery-item span {
+      font-size: .66rem; padding: 4px 6px; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; color: var(--black); background: #fff;
+    }
+
     .badge-info {
       display: inline-flex; align-items: center; gap: 5px;
       background: rgba(49,130,206,.1);
@@ -1035,10 +1115,19 @@
       <div class="nav-item" data-view="config" onclick="switchView('config')">
         <span class="nav-icon">⚙️</span> Configuración
       </div>
+      <div class="nav-item" onclick="openQuickPromoModal(null); if (window.innerWidth <= 768) closeSidebar();">
+        <span class="nav-icon">🏷️</span> Rebajas y Precios
+      </div>
+      <div class="nav-item" onclick="ghOpenConfig(); if (window.innerWidth <= 768) closeSidebar();">
+        <span class="nav-icon">🚀</span> Publicación Web
+      </div>
 
       <div class="nav-section-label" style="margin-top:24px;">Catálogo</div>
       <div class="nav-item external" onclick="window.open('index.html','_blank')">
         <span class="nav-icon">🌐</span> Ver Catálogo
+      </div>
+      <div class="nav-item" onclick="ghSyncFromRemote(false)">
+        <span class="nav-icon">↻</span> Traer de GitHub
       </div>
       <div class="nav-item" onclick="triggerImport()">
         <span class="nav-icon">📥</span> Importar products.js
@@ -1049,11 +1138,14 @@
       <input type="file" id="import-file-input" accept=".js" style="display:none" onchange="handleImport(event)" />
     </nav>
 
-    <div class="sidebar-deploy">
-      <div class="deploy-title">💡 Publicar cambios</div>
-      <div class="deploy-text">
-        Descargá <code>products.js</code> y subí toda la carpeta a
-        <a href="https://netlify.com/drop" target="_blank">netlify.com/drop</a>
+    <div class="sidebar-deploy" id="sidebar-gh-box">
+      <div class="deploy-title">🚀 Publicación automática</div>
+      <div class="deploy-text" id="sidebar-gh-status" style="margin-bottom:8px;">
+        Conectá GitHub una sola vez para publicar sin hacer push manual.
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary btn-sm" id="sidebar-gh-btn" onclick="ghOpenConfig()" style="flex:1;justify-content:center;">⚙ Conectar</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="ghPublishNow(true)" title="Publicar ahora">🚀</button>
       </div>
     </div>
 
@@ -1105,6 +1197,33 @@
           </div>
         </div>
 
+        <!-- Banner de ayuda cuando GitHub aún no está conectado -->
+        <div class="gh-connect-banner" id="gh-setup-banner" style="display:none;">
+          <div>
+            <h4>🚀 Activa la publicación automática (sin push manual)</h4>
+            <p>Conecta tu repositorio de GitHub una sola vez en este dispositivo para subir fotos y publicar cualquier cambio con un clic.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="ghOpenConfig()">⚙ Conectar GitHub</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('gh-setup-banner').style.display='none'" title="Ocultar por ahora">✕</button>
+          </div>
+        </div>
+
+        <!-- Toolbar de búsqueda y filtros -->
+        <div class="products-toolbar">
+          <div class="search-box">
+            <input type="text" class="form-control" id="prod-search" placeholder="Buscar bolso, categoría..." oninput="renderProducts()" />
+          </div>
+          <div class="filter-pills" id="prod-filters">
+            <button type="button" class="filter-pill active" data-filter="all" onclick="setProdFilter('all', this)">Todos</button>
+            <button type="button" class="filter-pill" data-filter="visible" onclick="setProdFilter('visible', this)">Visibles</button>
+            <button type="button" class="filter-pill" data-filter="hidden" onclick="setProdFilter('hidden', this)">Ocultos</button>
+            <button type="button" class="filter-pill" data-filter="promo" onclick="setProdFilter('promo', this)">🏷️ En rebaja</button>
+            <button type="button" class="filter-pill" data-filter="out" onclick="setProdFilter('out', this)">Sin stock</button>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="openQuickPromoModal(null)">🏷️ Rebajas</button>
+        </div>
+
         <!-- Products Grid -->
         <div class="products-grid" id="products-grid">
           <!-- rendered by JS -->
@@ -1113,6 +1232,12 @@
 
       <!-- CONFIG VIEW -->
       <div class="view" id="view-config">
+        <div class="products-toolbar" style="margin-bottom:20px;">
+          <div style="font-size:.85rem;color:var(--gray);">
+            Edita textos, logo, portada y contacto; luego guarda y se publicará en la web automáticamente.
+          </div>
+          <button type="button" class="btn btn-primary" onclick="saveAllConfig()">💾 Guardar toda la configuración</button>
+        </div>
         <div class="config-sections">
 
           <!-- Brand -->
@@ -1124,8 +1249,23 @@
                 <input type="text" class="form-control" id="cfg-brandName" />
               </div>
               <div class="form-group">
-                <label class="form-label">Tagline</label>
+                <label class="form-label">Tagline (texto superior)</label>
                 <input type="text" class="form-control" id="cfg-tagline" />
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label class="form-label">Logo de la marca</label>
+                <div class="cfg-img-row">
+                  <img id="cfg-logo-preview" class="cfg-img-thumb" src="assets/logo.jpg" alt="Logo" onerror="this.style.opacity='.25'" />
+                  <div class="cfg-img-controls">
+                    <input type="text" class="form-control" id="cfg-logoImage" placeholder="assets/logo.jpg" oninput="updateCfgImgPreview('logo')" />
+                    <div class="cfg-img-btns">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="ghPickConfigPhoto('logo')">📷 Subir logo</button>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="openRepoImagePicker(u => setCfgImage('logo', u))">🖼 Elegir de mis fotos</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="config-save-row">
@@ -1155,8 +1295,25 @@
             </div>
             <div class="form-row one">
               <div class="form-group">
-                <label class="form-label">URL imagen hero</label>
-                <input type="text" class="form-control" id="cfg-heroImage" placeholder="https://..." />
+                <label class="form-label">⭐ Rellenar destacado rápido desde un bolso del catálogo</label>
+                <select class="form-control" id="cfg-hero-preset" onchange="applyHeroPreset(this.value)">
+                  <option value="">— Elegir un bolso para copiar foto, nombre, precio y rebaja —</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row one">
+              <div class="form-group">
+                <label class="form-label">Imagen principal de portada (Hero)</label>
+                <div class="cfg-img-row">
+                  <img id="cfg-hero-preview" class="cfg-img-thumb" src="" alt="Portada" onerror="this.style.opacity='.25'" />
+                  <div class="cfg-img-controls">
+                    <input type="text" class="form-control" id="cfg-heroImage" placeholder="assets/bolsos/... o https://..." oninput="updateCfgImgPreview('hero')" />
+                    <div class="cfg-img-btns">
+                      <button type="button" class="btn btn-outline btn-sm" onclick="ghPickConfigPhoto('hero')">📷 Subir foto desde dispositivo</button>
+                      <button type="button" class="btn btn-outline btn-sm" onclick="openRepoImagePicker(u => setCfgImage('hero', u))">🖼 Elegir de mis fotos</button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
             <div class="form-row">
@@ -1201,7 +1358,7 @@
 
           <!-- Stats -->
           <div class="config-card">
-            <div class="config-card-title">📊 Estadísticas del Catálogo</div>
+            <div class="config-card-title">📊 Estadísticas del Catálogo <span class="badge-info" style="margin-left:auto;font-family:var(--font-sans);">Referencia interna</span></div>
             <div class="form-row three" id="stats-cfg-grid">
               <div class="form-group">
                 <label class="form-label">Valor estadística 1</label>
@@ -1466,10 +1623,14 @@
 
     <!-- FOTOS DEL PRODUCTO -->
     <div class="form-section">
-      <div class="form-section-title">📷 Fotos del Producto</div>
-      <span class="form-hint" style="display:block;margin-bottom:14px;">
-        Orden sugerido: <strong>Frente · Atrás · Lado izq · Lado der · Interior · Lifestyle</strong>
+      <div class="form-section-title">📷 Fotos del Producto (Sin límite)</div>
+      <span class="form-hint" style="display:block;margin-bottom:10px;">
+        La foto <strong>#1</strong> es la portada de la tarjeta. Usa ◀ ▶ para ordenar, ⭐ para hacer portada, 📷 para subir o 🖼 para elegir ya subidas.
       </span>
+      <div class="photos-toolbar">
+        <button type="button" class="btn btn-primary btn-sm" onclick="ghPickMultiplePhotos()">📷 Subir varias fotos de una vez</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addImageSlot()">+ Agregar espacio de foto</button>
+      </div>
       <div class="image-slots" id="image-slots">
         <!-- Rendered by JS -->
       </div>
@@ -1478,13 +1639,16 @@
     <!-- FOTOS 360° -->
     <div class="form-section">
       <div class="form-section-title">🔄 Fotos 360°</div>
-      <div class="badge-info" style="margin-bottom:14px;">
-        📷 Para el visor 360°, necesitás fotos en secuencia (una cada 15°). Recomendamos 24 fotos.
+      <div class="photos-toolbar">
+        <div class="badge-info">
+          📷 Para el visor 360°, necesitás fotos en secuencia (ej. 12–24 fotos).
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="ghPick360Frames()">📷 Subir secuencia 360°</button>
       </div>
       <div class="form-group">
         <label class="form-label">URLs de los frames (una por línea, en orden secuencial)</label>
-        <textarea class="form-control" id="ed-frames360" rows="6"
-          placeholder="https://...frame_01.jpg&#10;https://...frame_02.jpg&#10;https://...frame_03.jpg"
+        <textarea class="form-control" id="ed-frames360" rows="5"
+          placeholder="assets/bolsos/...frame_01.jpg&#10;assets/bolsos/...frame_02.jpg"
           oninput="update360Preview()"></textarea>
       </div>
       <div id="frame-count-badge" class="frame-count-badge fc-gray" style="margin-bottom:10px">
@@ -1799,25 +1963,28 @@ function renderTopbarActions(view) {
   const el = document.getElementById('topbar-actions');
   if (view === 'products') {
     el.innerHTML = `
-      <button class="btn btn-outline" onclick="window.open('index.html','_blank')" title="Abrir catálogo">
+      <button class="btn btn-outline btn-hide-mobile" onclick="window.open('index.html','_blank')" title="Abrir catálogo">
         🌐 Ver Catálogo
       </button>
-      <button class="btn btn-outline" onclick="openQuickPromoModal(null)" title="Gestionar rebajas de todos los precios de la página">
+      <button class="btn btn-outline btn-hide-mobile" onclick="openQuickPromoModal(null)" title="Gestionar rebajas de todos los precios de la página">
         🏷️ Rebajas
       </button>
-      <button class="btn btn-outline" onclick="downloadProductsJS()" title="Descargar archivo para hosting">
-        ⬇ Descargar products.js
+      <button class="btn btn-outline btn-hide-mobile" onclick="downloadProductsJS()" title="Descargar archivo de respaldo">
+        ⬇ Descargar
       </button>
       <button class="btn btn-primary" onclick="openEditor(null)">
-        + Nuevo Producto
+        + Nuevo
       </button>`;
   } else if (view === 'config') {
     el.innerHTML = `
-      <button class="btn btn-outline" onclick="window.open('index.html','_blank')">
+      <button class="btn btn-outline btn-hide-mobile" onclick="window.open('index.html','_blank')">
         🌐 Ver Catálogo
       </button>
-      <button class="btn btn-outline" onclick="downloadProductsJS()">
-        ⬇ Descargar products.js
+      <button class="btn btn-outline btn-hide-mobile" onclick="downloadProductsJS()">
+        ⬇ Descargar
+      </button>
+      <button class="btn btn-primary" onclick="saveAllConfig()">
+        💾 Guardar Todo
       </button>`;
   }
 }
@@ -1837,12 +2004,23 @@ function closeSidebar() {
 /* ===================================================
    PRODUCTS RENDER
 =================================================== */
+let activeProdFilter = 'all';
+function setProdFilter(filter, btn) {
+  activeProdFilter = filter;
+  document.querySelectorAll('#prod-filters .filter-pill').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderProducts();
+}
+
 function getStockBadge(product) {
   if (!product.visible) {
     return { cls: 'hidden', text: '👁 Oculto' };
   }
   if (product.stock === 0) {
     return { cls: 'out', text: '✕ Sin stock' };
+  }
+  if (product.stock === 1) {
+    return { cls: 'low', text: '⚠ Última unidad' };
   }
   if (product.stock !== null && product.stock <= 5) {
     return { cls: 'low', text: `⚠ Últimas ${product.stock}` };
@@ -1852,31 +2030,57 @@ function getStockBadge(product) {
 
 function renderProducts() {
   const grid = document.getElementById('products-grid');
-  const products = adminData.products;
+  const allProducts = adminData.products;
 
   // Update stats
-  document.getElementById('stat-total').textContent = products.length;
-  document.getElementById('stat-visible').textContent = products.filter(p => p.visible).length;
-  document.getElementById('stat-outofstock').textContent = products.filter(p => p.stock === 0).length;
-  document.getElementById('stat-hidden').textContent = products.filter(p => !p.visible).length;
+  document.getElementById('stat-total').textContent = allProducts.length;
+  document.getElementById('stat-visible').textContent = allProducts.filter(p => p.visible).length;
+  document.getElementById('stat-outofstock').textContent = allProducts.filter(p => p.stock === 0).length;
+  document.getElementById('stat-hidden').textContent = allProducts.filter(p => !p.visible).length;
 
-  if (products.length === 0) {
+  const query = (document.getElementById('prod-search')?.value || '').trim().toLowerCase();
+  const isFiltered = query.length > 0 || activeProdFilter !== 'all';
+  const list = allProducts.filter(p => {
+    if (activeProdFilter === 'visible' && !p.visible) return false;
+    if (activeProdFilter === 'hidden' && p.visible) return false;
+    if (activeProdFilter === 'promo' && !(Number(p.discount) > 0)) return false;
+    if (activeProdFilter === 'out' && p.stock !== 0) return false;
+    if (query) {
+      const hay = `${p.name || ''} ${p.subtitle || ''} ${p.category || ''}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  if (allProducts.length === 0) {
     grid.innerHTML = `
       <div class="empty-state" style="grid-column:1/-1">
         <div class="empty-icon">🛍</div>
         <h3>No hay productos</h3>
-        <p>Agregá tu primer producto haciendo clic en "+ Nuevo Producto"</p>
+        <p>Agregá tu primer producto haciendo clic en "+ Nuevo"</p>
         <button class="btn btn-primary" onclick="openEditor(null)">+ Nuevo Producto</button>
       </div>`;
     return;
   }
 
-  grid.innerHTML = products.map(p => {
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <div class="empty-icon">🔍</div>
+        <h3>Sin coincidencias</h3>
+        <p>No encontramos bolsos con ese filtro o búsqueda.</p>
+        <button class="btn btn-outline" onclick="document.getElementById('prod-search').value='';setProdFilter('all', document.querySelector('#prod-filters .filter-pill'))">Ver todos</button>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map((p, idx) => {
     const sb = getStockBadge(p);
     const imgSrc = p.images && p.images[0] ? p.images[0] : null;
     const imgHtml = imgSrc
       ? `<img class="card-img" src="${escHtml(imgSrc)}" alt="${escHtml(p.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="card-img-placeholder" style="display:none;position:absolute;inset:0"><div class="ph-icon">🛍</div><div>Sin imagen</div></div>`
       : `<div class="card-img-placeholder"><div class="ph-icon">🛍</div><div>Sin imagen</div></div>`;
+    const photoCount = (p.images || []).length;
 
     return `
       <div class="product-card ${!p.visible ? 'hidden-prod' : ''}" data-id="${p.id}">
@@ -1890,18 +2094,45 @@ function renderProducts() {
           <div class="card-subtitle">${escHtml(p.subtitle || '')}</div>
           <div class="card-meta">
             <div class="card-price">${renderAdminPrice(p)}</div>
-            <div class="card-category">${escHtml(p.category || '')}</div>
+            <div class="card-category">${escHtml(p.category || '')} · ${photoCount} foto${photoCount !== 1 ? 's' : ''}</div>
           </div>
           <div><span class="stock-badge ${sb.cls}">${sb.text}</span></div>
           <div class="card-actions">
             <button class="btn btn-outline btn-sm" onclick="openEditor(${p.id})">✏ Editar</button>
             <button class="btn btn-outline btn-sm" onclick="openQuickPromoModal(${p.id})" title="Configurar rebaja o precio">${(Number(p.discount)||0)>0 ? `🏷️ -${Math.round(p.discount)}%` : '🏷️ Rebaja'}</button>
-            <button class="btn btn-outline btn-sm" onclick="toggleVisible(${p.id})">${p.visible ? '🙈' : '👁'}</button>
-            <button class="btn btn-danger btn-sm" onclick="confirmDelete(${p.id})">🗑</button>
+            <button class="btn btn-outline btn-sm" onclick="duplicateProduct(${p.id})" title="Duplicar producto">📋</button>
+            ${!isFiltered ? `<button class="btn btn-outline btn-sm" onclick="moveProduct(${p.id}, -1)" title="Mover arriba/izquierda" ${idx === 0 ? 'disabled style="opacity:.35"' : ''}>◀</button>` : ''}
+            ${!isFiltered ? `<button class="btn btn-outline btn-sm" onclick="moveProduct(${p.id}, 1)" title="Mover abajo/derecha" ${idx === list.length - 1 ? 'disabled style="opacity:.35"' : ''}>▶</button>` : ''}
+            <button class="btn btn-outline btn-sm" onclick="toggleVisible(${p.id})" title="${p.visible ? 'Ocultar' : 'Mostrar'}">${p.visible ? '🙈' : '👁'}</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmDelete(${p.id})" title="Eliminar">🗑</button>
           </div>
         </div>
       </div>`;
   }).join('');
+}
+
+function moveProduct(id, dir) {
+  const idx = adminData.products.findIndex(x => x.id === id);
+  const next = idx + dir;
+  if (idx < 0 || next < 0 || next >= adminData.products.length) return;
+  const item = adminData.products.splice(idx, 1)[0];
+  adminData.products.splice(next, 0, item);
+  persistData();
+  renderProducts();
+}
+
+function duplicateProduct(id) {
+  const src = adminData.products.find(x => x.id === id);
+  if (!src) return;
+  const copy = JSON.parse(JSON.stringify(src));
+  copy.id = getNextId();
+  copy.name = `${src.name} (copia)`;
+  const idx = adminData.products.findIndex(x => x.id === id);
+  adminData.products.splice(idx + 1, 0, copy);
+  persistData();
+  renderProducts();
+  showToast(`"${copy.name}" duplicado. Editalo para cambiar nombre o fotos.`, 'success');
+  openEditor(copy.id);
 }
 
 function formatPrice(p) {
@@ -1954,45 +2185,110 @@ function closeConfirm() {
 /* ===================================================
    PRODUCT EDITOR
 =================================================== */
-function buildImageSlots() {
+let editorSlotsCount = 6;
+
+function getSlotUrls(nonEmptyOnly = false) {
+  const urls = [];
+  for (let i = 0; i < editorSlotsCount; i++) {
+    const el = document.getElementById(`slot-url-${i}`);
+    const u = el ? el.value.trim().replace(/\\/g, '/') : '';
+    if (!nonEmptyOnly || u) urls.push(u);
+  }
+  return urls;
+}
+
+function setSlotUrls(urls) {
+  const targetCount = Math.max(6, urls.length);
+  buildImageSlots(targetCount);
+  for (let i = 0; i < targetCount; i++) {
+    const el = document.getElementById(`slot-url-${i}`);
+    if (el) el.value = urls[i] || '';
+    updateSlotPreview(i);
+  }
+}
+
+function buildImageSlots(count = 6) {
+  editorSlotsCount = Math.max(6, count);
   const container = document.getElementById('image-slots');
-  container.innerHTML = Array.from({ length: 6 }, (_, i) => `
+  if (!container) return;
+  container.innerHTML = Array.from({ length: editorSlotsCount }, (_, i) => `
     <div class="image-slot" id="slot-${i}">
       <div class="image-preview-box" id="slot-preview-${i}">
-        <span class="slot-num">${i + 1}</span>
+        <span class="slot-num">${i === 0 ? '1 · Portada' : i + 1}</span>
         <div class="img-placeholder"><div class="ph">🖼</div><div>Vacío</div></div>
       </div>
       <div class="slot-input-row">
+        <button type="button" class="slot-clear-btn gh-upload-btn" onclick="ghPickPhoto(${i})" title="Subir foto desde tu dispositivo">📷</button>
+        <button type="button" class="slot-clear-btn" onclick="openRepoImagePicker(u => { document.getElementById('slot-url-${i}').value = u; updateSlotPreview(${i}); })" title="Elegir de fotos ya subidas">🖼</button>
         <input type="text" class="form-control" id="slot-url-${i}"
-          placeholder="https://..."
+          placeholder="assets/bolsos/... o URL"
           oninput="updateSlotPreview(${i})"
           onblur="updateSlotPreview(${i})" />
-        <button class="slot-clear-btn" onclick="clearSlot(${i})" title="Limpiar">✕</button>
+        <button type="button" class="slot-clear-btn" onclick="clearSlot(${i})" title="Quitar foto">✕</button>
       </div>
     </div>`).join('');
 }
 
+function addImageSlot() {
+  const urls = getSlotUrls(false);
+  urls.push('');
+  setSlotUrls(urls);
+}
+
+function moveSlot(i, dir) {
+  const urls = getSlotUrls(false);
+  const next = i + dir;
+  if (next < 0 || next >= urls.length) return;
+  const tmp = urls[i];
+  urls[i] = urls[next];
+  urls[next] = tmp;
+  setSlotUrls(urls);
+}
+
+function makeSlotCover(i) {
+  if (i <= 0) return;
+  const urls = getSlotUrls(false);
+  const chosen = urls.splice(i, 1)[0];
+  urls.unshift(chosen);
+  setSlotUrls(urls);
+}
+
+function renderSlotControlsHtml(i) {
+  return `
+    <div class="slot-overlay-actions">
+      <div class="slot-mini-group">
+        ${i > 0 ? `<button type="button" class="slot-mini-btn" onclick="moveSlot(${i}, -1)" title="Mover antes">◀</button>` : ''}
+        ${i < editorSlotsCount - 1 ? `<button type="button" class="slot-mini-btn" onclick="moveSlot(${i}, 1)" title="Mover después">▶</button>` : ''}
+      </div>
+      ${i > 0 ? `<button type="button" class="slot-mini-btn" onclick="makeSlotCover(${i})" title="Usar como portada (#1)">⭐</button>` : `<span class="slot-mini-btn is-cover" title="Portada">⭐</span>`}
+    </div>`;
+}
+
 function updateSlotPreview(i) {
   const inputEl = document.getElementById(`slot-url-${i}`);
+  if (!inputEl) return;
   let url = inputEl.value.trim();
   if (url.includes('\\')) {
     url = url.replace(/\\/g, '/');
     inputEl.value = url;
   }
   const box = document.getElementById(`slot-preview-${i}`);
+  if (!box) return;
+  const badgeLabel = i === 0 ? '1 · Portada' : `${i + 1}`;
   if (url) {
     if (/\.heic$/i.test(url)) {
-      box.innerHTML = `<span class="slot-num">${i + 1}</span><div class="img-placeholder" style="color:#c53030"><div class="ph">⚠️</div><div style="font-size:.68rem;padding:0 2px;line-height:1.2">HEIC no soportado en web.<br>Usá .jpg</div></div>`;
+      box.innerHTML = `<span class="slot-num">${badgeLabel}</span><div class="img-placeholder" style="color:#c53030"><div class="ph">⚠️</div><div style="font-size:.68rem;padding:0 2px;line-height:1.2">HEIC no soportado en web.<br>Usá .jpg</div></div>`;
       return;
     }
-    box.innerHTML = `<span class="slot-num">${i + 1}</span><img src="${escHtml(url)}" onerror="this.parentElement.innerHTML='<span class=\\'slot-num\\'>${i + 1}</span><div class=\\'img-placeholder\\'><div class=\\'ph\\'>❌</div><div>URL inválida</div></div>'" />`;
+    box.innerHTML = `<span class="slot-num">${badgeLabel}</span><img src="${escHtml(url)}" onerror="this.parentElement.innerHTML='<span class=\\'slot-num\\'>${escHtml(badgeLabel)}</span><div class=\\'img-placeholder\\'><div class=\\'ph\\'>❌</div><div>URL inválida</div></div>'" />${renderSlotControlsHtml(i)}`;
   } else {
-    box.innerHTML = `<span class="slot-num">${i + 1}</span><div class="img-placeholder"><div class="ph">🖼</div><div>Vacío</div></div>`;
+    box.innerHTML = `<span class="slot-num">${badgeLabel}</span><div class="img-placeholder"><div class="ph">🖼</div><div>Vacío</div></div>`;
   }
 }
 
 function clearSlot(i) {
-  document.getElementById(`slot-url-${i}`).value = '';
+  const el = document.getElementById(`slot-url-${i}`);
+  if (el) el.value = '';
   updateSlotPreview(i);
 }
 
@@ -2021,10 +2317,7 @@ function openEditor(id) {
   document.getElementById('stock-qty-wrap').style.display = 'none';
   document.getElementById('ed-stock-qty').value = '';
   document.getElementById('ed-frames360').value = '';
-  for (let i = 0; i < 6; i++) {
-    document.getElementById(`slot-url-${i}`).value = '';
-    updateSlotPreview(i);
-  }
+  buildImageSlots(6);
   update360Preview();
 
   if (!isNew) {
@@ -2075,13 +2368,8 @@ function openEditor(id) {
         document.getElementById('ed-stock-qty').value = p.stock;
       }
 
-      // Images
-      (p.images || []).forEach((url, i) => {
-        if (i < 6) {
-          document.getElementById(`slot-url-${i}`).value = url || '';
-          updateSlotPreview(i);
-        }
-      });
+      // Images (todas, sin límite de 6)
+      setSlotUrls(p.images || []);
 
       update360Preview();
     }
@@ -2200,12 +2488,8 @@ function saveProduct() {
     if (isNaN(stock) || stock < 0) stock = 0;
   }
 
-  // Images
-  const images = [];
-  for (let i = 0; i < 6; i++) {
-    const url = document.getElementById(`slot-url-${i}`).value.trim().replace(/\\/g, '/');
-    if (url) images.push(url);
-  }
+  // Images (todas las casillas cargadas, sin límite)
+  const images = getSlotUrls(true);
 
   // 360 frames
   const raw360 = document.getElementById('ed-frames360').value;
@@ -2214,14 +2498,6 @@ function saveProduct() {
   // Material & dims
   const material = document.getElementById('ed-material').value.split('\n').map(l => l.trim()).filter(l => l);
   const dims = document.getElementById('ed-dims').value.split('\n').map(l => l.trim()).filter(l => l);
-
-  // Preservar fotos adicionales si el producto tenía más de 6 fotos en products.js
-  if (editingProductId !== null) {
-    const prevProd = adminData.products.find(x => x.id === editingProductId);
-    if (prevProd && Array.isArray(prevProd.images) && prevProd.images.length > 6) {
-      prevProd.images.slice(6).forEach(u => { if (u) images.push(u); });
-    }
-  }
 
   const priceRaw = document.getElementById('ed-price').value;
   const price = priceRaw !== '' ? parseFloat(priceRaw) : 0;
@@ -2276,7 +2552,7 @@ function getNextId() {
 function populateConfig() {
   const s = adminData.settings;
   const fields = [
-    'brandName','tagline','heroTitle','heroTitleHighlight','heroSubtitle',
+    'brandName','tagline','logoImage','heroTitle','heroTitleHighlight','heroSubtitle',
     'heroImage','heroFeaturedName','heroFeaturedPrice',
     'statMaterial','statMaterialLabel','statClients','statClientsLabel',
     'statModels','statModelsLabel',
@@ -2285,8 +2561,15 @@ function populateConfig() {
   ];
   fields.forEach(f => {
     const el = document.getElementById('cfg-' + f);
-    if (el && s[f] != null) el.value = s[f];
+    if (el && s[f] != null) el.value = (f === 'heroImage' || f === 'logoImage') ? String(s[f]).replace(/\\/g, '/') : s[f];
   });
+  updateCfgImgPreview('logo');
+  updateCfgImgPreview('hero');
+  const presetSel = document.getElementById('cfg-hero-preset');
+  if (presetSel) {
+    presetSel.innerHTML = '<option value="">— Elegir un bolso para copiar foto, nombre, precio y rebaja —</option>' +
+      adminData.products.map(p => `<option value="${p.id}">${escHtml(p.name)} · $${p.price} COP${(Number(p.discount)||0)>0 ? ` (-${Math.round(p.discount)}%)` : ''}</option>`).join('');
+  }
   const hasHeroPromo = (Number(s.heroFeaturedDiscount) || 0) > 0;
   const hc = document.getElementById('cfg-heroPromoActive');
   const hw = document.getElementById('cfg-hero-promo-wrap');
@@ -2356,12 +2639,13 @@ function saveConfigSection(section) {
   if (section === 'brand') {
     s.brandName = getVal('cfg-brandName');
     s.tagline   = getVal('cfg-tagline');
+    s.logoImage = getVal('cfg-logoImage').trim().replace(/\\/g, '/') || 'assets/logo.jpg';
     showToast('Configuración de marca guardada.', 'success');
   } else if (section === 'hero') {
     s.heroTitle            = getVal('cfg-heroTitle');
     s.heroTitleHighlight   = getVal('cfg-heroTitleHighlight');
     s.heroSubtitle         = getVal('cfg-heroSubtitle');
-    s.heroImage            = getVal('cfg-heroImage');
+    s.heroImage            = getVal('cfg-heroImage').trim().replace(/\\/g, '/');
     s.heroFeaturedName     = getVal('cfg-heroFeaturedName');
     s.heroFeaturedPrice    = parseFloat(getVal('cfg-heroFeaturedPrice')) || 0;
     const hOn = document.getElementById('cfg-heroPromoActive')?.checked;
@@ -2405,6 +2689,74 @@ function saveConfigSection(section) {
   }
 
   persistData(); // Guardar en el almacenamiento del navegador inmediatamente
+}
+
+function saveAllConfig() {
+  const s = adminData.settings;
+  const getVal = id => (document.getElementById(id) || {}).value || '';
+  s.brandName            = getVal('cfg-brandName');
+  s.tagline              = getVal('cfg-tagline');
+  s.logoImage            = getVal('cfg-logoImage').trim().replace(/\\/g, '/') || 'assets/logo.jpg';
+  s.heroTitle            = getVal('cfg-heroTitle');
+  s.heroTitleHighlight   = getVal('cfg-heroTitleHighlight');
+  s.heroSubtitle         = getVal('cfg-heroSubtitle');
+  s.heroImage            = getVal('cfg-heroImage').trim().replace(/\\/g, '/');
+  s.heroFeaturedName     = getVal('cfg-heroFeaturedName');
+  s.heroFeaturedPrice    = parseFloat(getVal('cfg-heroFeaturedPrice')) || 0;
+  const hOn  = document.getElementById('cfg-heroPromoActive')?.checked;
+  const hPct = parseFloat(getVal('cfg-heroFeaturedDiscount')) || 0;
+  const hFin = parseFloat(getVal('cfg-heroFeaturedPromoPrice')) || 0;
+  s.heroFeaturedDiscount = (hOn && hPct > 0 && hPct < 100) ? Math.round(hPct) : 0;
+  s.heroFeaturedPromoPrice = (s.heroFeaturedDiscount > 0 && hFin > 0 && hFin < s.heroFeaturedPrice)
+    ? Math.round(hFin)
+    : (s.heroFeaturedDiscount > 0 ? Math.round(s.heroFeaturedPrice * (1 - s.heroFeaturedDiscount / 100)) : null);
+  s.statMaterial      = getVal('cfg-statMaterial');
+  s.statMaterialLabel = getVal('cfg-statMaterialLabel');
+  s.statClients       = getVal('cfg-statClients');
+  s.statClientsLabel  = getVal('cfg-statClientsLabel');
+  s.statModels        = getVal('cfg-statModels');
+  s.statModelsLabel   = getVal('cfg-statModelsLabel');
+  s.waNumber          = getVal('cfg-waNumber');
+  s.igUser            = getVal('cfg-igUser');
+  s.igUrl             = getVal('cfg-igUrl');
+  s.igBannerTitle     = getVal('cfg-igBannerTitle');
+  s.igBannerText      = getVal('cfg-igBannerText');
+  s.catalogTitle      = getVal('cfg-catalogTitle');
+  s.catalogSubtitle   = getVal('cfg-catalogSubtitle');
+  s.footerText        = getVal('cfg-footerText');
+  persistData();
+  showToast('✓ Toda la configuración guardada y lista para publicar.', 'success');
+}
+
+function updateCfgImgPreview(kind) {
+  const input = document.getElementById(kind === 'logo' ? 'cfg-logoImage' : 'cfg-heroImage');
+  const img   = document.getElementById(kind === 'logo' ? 'cfg-logo-preview' : 'cfg-hero-preview');
+  if (!input || !img) return;
+  const src = input.value.trim().replace(/\\/g, '/');
+  img.style.opacity = src ? '1' : '.25';
+  if (src) img.src = src;
+}
+
+function setCfgImage(kind, url) {
+  const input = document.getElementById(kind === 'logo' ? 'cfg-logoImage' : 'cfg-heroImage');
+  if (input) input.value = url;
+  updateCfgImgPreview(kind);
+}
+
+function applyHeroPreset(prodId) {
+  if (!prodId) return;
+  const p = adminData.products.find(x => String(x.id) === String(prodId));
+  if (!p) return;
+  document.getElementById('cfg-heroFeaturedName').value  = p.name || '';
+  document.getElementById('cfg-heroFeaturedPrice').value = p.price != null ? p.price : '';
+  if (p.images && p.images[0]) setCfgImage('hero', p.images[0]);
+  const pct = Number(p.discount) || 0;
+  document.getElementById('cfg-heroPromoActive').checked = pct > 0;
+  document.getElementById('cfg-hero-promo-wrap').style.display = pct > 0 ? '' : 'none';
+  document.getElementById('cfg-heroFeaturedDiscount').value = pct > 0 ? pct : '';
+  document.getElementById('cfg-heroFeaturedPromoPrice').value = (pct > 0 && p.promoPrice) ? p.promoPrice : '';
+  onHeroPromoInput('pct');
+  showToast(`Datos de "${p.name}" cargados en la portada. Pulsá Guardar.`, 'info');
 }
 
 function togglePwVis(inputId, btn) {
@@ -2489,6 +2841,7 @@ window.CATALOG_DATA = {
   settings: {
     brandName: ${qs(s.brandName)},
     tagline: ${qs(s.tagline)},
+    logoImage: ${qs(s.logoImage || 'assets/logo.jpg')},
     heroTitle: ${qs(s.heroTitle)},
     heroTitleHighlight: ${qs(s.heroTitleHighlight)},
     heroSubtitle: ${qs(s.heroSubtitle)},
@@ -2614,16 +2967,22 @@ function escHtml(str) {
 =================================================== */
 /* ===================================================
    PUBLICACIÓN AUTOMÁTICA EN LA WEB (GitHub → Vercel)
-   - Cada cambio guardado en el admin se sube a GitHub (products.js)
-     y Vercel actualiza la página sola en ~1 minuto.
-   - Las fotos se comprimen en el navegador y se suben a assets/bolsos/.
-   - El token se guarda SOLO en este navegador (nunca en el código).
+   - Cola secuencial de escritura: nunca chocan las subidas.
+   - Auto-sincronización al iniciar: trae cambios hechos en otro dispositivo.
+   - Subida múltiple de fotos, selector de fotos del repo y setup en 1 minuto.
 =================================================== */
 const GH_CONFIG_KEY = 'AMBAR_GH_CONFIG_V1';
 let ghAutoReady = false;
 let ghPublishTimer = null;
 let ghPublishing = false;
 let ghPendingAgain = false;
+let ghWriteQueue = Promise.resolve();
+
+function ghEnqueue(fn) {
+  const run = ghWriteQueue.then(fn, fn);
+  ghWriteQueue = run.catch(() => {});
+  return run;
+}
 
 function ghGetConfig() {
   try { return JSON.parse(localStorage.getItem(GH_CONFIG_KEY)) || null; } catch(e) { return null; }
@@ -2660,12 +3019,26 @@ async function ghGetFile(path) {
   const res = await fetch(`${ghApiUrl(path)}?ref=${encodeURIComponent(c.branch || 'main')}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(ghErrorText(res.status));
-  return res.json();
+  const json = await res.json();
+  // Si el archivo pesa >1MB GitHub omite content; leer blob si hace falta
+  if (json && !json.content && json.sha) {
+    const bRes = await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/git/blobs/${json.sha}`, { headers: ghHeaders(), cache: 'no-store' });
+    if (bRes.ok) {
+      const bJson = await bRes.json();
+      json.content = bJson.content;
+    }
+  }
+  return json;
 }
-async function ghPutFile(path, base64Content, message, sha) {
+async function ghPutFile(path, base64Content, message, sha, autoFetchSha = false) {
   const c = ghGetConfig();
+  let useSha = sha;
+  if (!useSha && autoFetchSha) {
+    const existing = await ghGetFile(path);
+    if (existing && existing.sha) useSha = existing.sha;
+  }
   const body = { message, content: base64Content, branch: c.branch || 'main' };
-  if (sha) body.sha = sha;
+  if (useSha) body.sha = useSha;
   const res = await fetch(ghApiUrl(path), { method: 'PUT', headers: ghHeaders(), body: JSON.stringify(body) });
   if (!res.ok) throw new Error(ghErrorText(res.status));
   return res.json();
@@ -2673,13 +3046,13 @@ async function ghPutFile(path, base64Content, message, sha) {
 function ghErrorText(status) {
   if (status === 401) return 'Token inválido o vencido. Revisá la conexión con GitHub.';
   if (status === 403) return 'El token no tiene permiso de escritura en el repositorio.';
-  if (status === 404) return 'No se encontró el repositorio. Revisá usuario / nombre del repositorio.';
+  if (status === 404) return 'No se encontró el repositorio o la rama. Revisá la configuración.';
   if (status === 409) return 'Conflicto al guardar, se reintentará.';
-  if (status === 422) return 'GitHub rechazó el archivo (¿demasiado grande?).';
+  if (status === 422) return 'GitHub rechazó el archivo (¿ya existe o es muy grande?).';
   return `Error de GitHub (${status}).`;
 }
 
-/* ---------- Estado visible en la barra superior ---------- */
+/* ---------- Estado visible en topbar, sidebar y banner ---------- */
 function ghSetStatus(state, text) {
   let el = document.getElementById('gh-status');
   const bar = document.getElementById('topbar-actions');
@@ -2690,8 +3063,6 @@ function ghSetStatus(state, text) {
     el.title = 'Conexión con la web (GitHub)';
     el.onclick = ghOpenConfig;
   }
-  if (!el) return;
-  if (bar && el.parentElement !== bar) bar.prepend(el);
   const styles = {
     off:     ['#fdf2e9', '#9a5b2e', '⚙ Conectar web'],
     idle:    ['#e8f7ee', '#1a7a3a', '● Web al día'],
@@ -2700,53 +3071,124 @@ function ghSetStatus(state, text) {
     error:   ['#fdecea', '#c0392b', '✕ Error al publicar']
   };
   const s = styles[state] || styles.off;
-  el.style.background = s[0];
-  el.style.color = s[1];
-  el.textContent = text || s[2];
+  if (el) {
+    if (bar && el.parentElement !== bar) bar.prepend(el);
+    el.style.background = s[0];
+    el.style.color = s[1];
+    el.textContent = text || s[2];
+  }
+
+  // Sincronizar widget de la barra lateral y banner inicial
+  const sideText = document.getElementById('sidebar-gh-status');
+  const sideBtn  = document.getElementById('sidebar-gh-btn');
+  const banner   = document.getElementById('gh-setup-banner');
+  const cfg      = ghGetConfig();
+  if (sideText) {
+    if (!ghIsConfigured()) {
+      sideText.textContent = 'Conectá GitHub una sola vez para publicar sin hacer push manual.';
+    } else if (state === 'busy') {
+      sideText.textContent = `Subiendo cambios a ${cfg.owner}/${cfg.repo}…`;
+    } else if (state === 'pending') {
+      sideText.textContent = `Cambios pendientes para ${cfg.owner}/${cfg.repo}…`;
+    } else if (state === 'error') {
+      sideText.textContent = 'Hubo un problema al publicar. Tocá Configurar para revisar.';
+    } else {
+      sideText.textContent = `Conectado a ${cfg.owner}/${cfg.repo} (${cfg.branch || 'main'}). Todo cambio se publica solo.`;
+    }
+  }
+  if (sideBtn) {
+    sideBtn.textContent = ghIsConfigured() ? '⚙ Configurar' : '⚙ Conectar';
+  }
+  if (banner) {
+    banner.style.display = ghIsConfigured() ? 'none' : 'flex';
+  }
 }
 
-/* ---------- Publicar products.js ---------- */
-async function ghPublishNow(manual) {
+/* ---------- Publicar products.js (en cola para evitar conflictos) ---------- */
+function ghPublishNow(manual) {
   if (!ghIsConfigured()) {
     if (manual) ghOpenConfig();
     ghSetStatus('off');
-    return;
+    return Promise.resolve();
   }
-  if (ghPublishing) { ghPendingAgain = true; return; }
+  if (ghPublishing) { ghPendingAgain = true; return ghWriteQueue; }
   ghPublishing = true;
   ghSetStatus('busy');
-  try {
-    const content = generateProductsJS();
-    const remote = await ghGetFile('products.js');
-    if (remote && ghTextFromB64(remote.content) === content) {
-      ghSetStatus('idle');
-      if (manual) showToast('La web ya está actualizada.', 'success');
-    } else {
-      try {
-        await ghPutFile('products.js', ghB64FromText(content), 'Actualizar catálogo desde el admin', remote && remote.sha);
-      } catch (err) {
-        // Reintento único ante conflicto (sha desactualizado)
-        const again = await ghGetFile('products.js');
-        await ghPutFile('products.js', ghB64FromText(content), 'Actualizar catálogo desde el admin', again && again.sha);
+  return ghEnqueue(async () => {
+    try {
+      const content = generateProductsJS();
+      const remote = await ghGetFile('products.js');
+      if (remote && ghTextFromB64(remote.content) === content) {
+        ghSetStatus('idle');
+        if (manual) showToast('La web ya está actualizada.', 'success');
+      } else {
+        try {
+          await ghPutFile('products.js', ghB64FromText(content), 'Actualizar catálogo desde el admin', remote && remote.sha);
+        } catch (err) {
+          const again = await ghGetFile('products.js');
+          await ghPutFile('products.js', ghB64FromText(content), 'Actualizar catálogo desde el admin', again && again.sha);
+        }
+        ghSetStatus('idle', '● Publicado ✓');
+        showToast('✓ Publicado en GitHub. Tu página se actualiza en ~30-60 segundos.', 'success');
       }
-      ghSetStatus('idle', '● Publicado ✓');
-      showToast('✓ Publicado. La página se actualiza en ~1 minuto.', 'success');
+    } catch (err) {
+      console.error(err);
+      ghSetStatus('error');
+      showToast(err.message || 'No se pudo publicar.', 'error');
+    } finally {
+      ghPublishing = false;
+      if (ghPendingAgain) { ghPendingAgain = false; ghSchedulePublish(); }
     }
-  } catch (err) {
-    console.error(err);
-    ghSetStatus('error');
-    showToast(err.message || 'No se pudo publicar.', 'error');
-  } finally {
-    ghPublishing = false;
-    if (ghPendingAgain) { ghPendingAgain = false; ghSchedulePublish(); }
-  }
+  });
 }
+
 function ghSchedulePublish() {
   if (!ghAutoReady) return;
   if (!ghIsConfigured()) { ghSetStatus('off'); return; }
   ghSetStatus('pending');
   clearTimeout(ghPublishTimer);
-  ghPublishTimer = setTimeout(() => ghPublishNow(false), 1500);
+  ghPublishTimer = setTimeout(() => ghPublishNow(false), 1200);
+}
+
+/* ---------- Traer últimos cambios desde GitHub (útil entre celular y PC) ---------- */
+async function ghSyncFromRemote(silent = true) {
+  if (!ghIsConfigured()) {
+    if (!silent) { showToast('Primero conectá GitHub.', 'info'); ghOpenConfig(); }
+    return;
+  }
+  try {
+    const remote = await ghGetFile('products.js');
+    if (!remote || !remote.content) {
+      if (!silent) showToast('No se encontró products.js en GitHub.', 'info');
+      return;
+    }
+    const text = ghTextFromB64(remote.content);
+    const tempWindow = {};
+    new Function('window', text)(tempWindow);
+    const rData = tempWindow.CATALOG_DATA;
+    if (!rData || !Array.isArray(rData.products)) return;
+
+    const remoteTime = Number(rData._savedAt) || 0;
+    const localTime  = Number(adminData._savedAt) || 0;
+
+    if (!silent || remoteTime > localTime) {
+      if (silent === false && localTime > remoteTime) {
+        if (!confirm('Tenés cambios más recientes en este dispositivo que aún no están en GitHub. ¿Querés reemplazarlos con la versión de GitHub?')) return;
+      }
+      adminData = JSON.parse(JSON.stringify(rData));
+      adminData.settings = Object.assign({}, DEFAULT_DATA.settings, adminData.settings);
+      persistData(false);
+      renderProducts();
+      populateConfig();
+      ghSetStatus('idle', '● Sincronizado ✓');
+      showToast('✓ Catálogo actualizado con los últimos cambios de GitHub.', 'success');
+    } else if (localTime > remoteTime) {
+      ghSetStatus('pending');
+    }
+  } catch (err) {
+    console.warn('Error al sincronizar desde GitHub:', err);
+    if (!silent) showToast(err.message || 'No se pudo traer desde GitHub.', 'error');
+  }
 }
 
 // Cada vez que el admin guarda algo, se programa la publicación automática
@@ -2756,13 +3198,15 @@ persistData = function(markModified = true) {
   if (markModified) ghSchedulePublish();
 };
 
-/* ---------- Subir fotos (comprimidas) ---------- */
+/* ---------- Subida de fotos (individual, múltiple, portada/logo y 360°) ---------- */
 function ghSafeName(name) {
   const base = name.replace(/\.[^.]+$/, '')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'foto';
-  return `${base}-${Date.now().toString(36)}.jpg`;
+  const rand = Math.random().toString(36).slice(2, 5);
+  return `${base}-${Date.now().toString(36)}${rand}.jpg`;
 }
+
 function ghCompressImage(file, maxDim = 1600, quality = 0.82) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -2784,9 +3228,19 @@ function ghCompressImage(file, maxDim = 1600, quality = 0.82) {
     img.src = url;
   });
 }
+
+function ghUploadImageFile(file, targetPath, maxDim = 1600, quality = 0.82) {
+  return ghEnqueue(async () => {
+    const dataUrl = await ghCompressImage(file, maxDim, quality);
+    const path = targetPath || `assets/bolsos/${ghSafeName(file.name)}`;
+    await ghPutFile(path, dataUrl.split(',')[1], `Subir imagen ${path}`, null, !!targetPath);
+    return { path, dataUrl };
+  });
+}
+
 function ghPickPhoto(i) {
   if (!ghIsConfigured()) {
-    showToast('Primero conectá la web con GitHub para poder subir fotos.', 'info');
+    showToast('Primero conectá GitHub para subir fotos desde tu dispositivo.', 'info');
     ghOpenConfig();
     return;
   }
@@ -2797,15 +3251,13 @@ function ghPickPhoto(i) {
     const file = input.files && input.files[0];
     if (!file) return;
     const box = document.getElementById(`slot-preview-${i}`);
+    const badgeLabel = i === 0 ? '1 · Portada' : `${i + 1}`;
     try {
-      if (box) box.innerHTML = `<span class="slot-num">${i + 1}</span><div class="img-placeholder"><div class="ph">⟳</div><div>Subiendo…</div></div>`;
-      const dataUrl = await ghCompressImage(file);
-      const path = `assets/bolsos/${ghSafeName(file.name)}`;
-      await ghPutFile(path, dataUrl.split(',')[1], `Subir foto ${path}`);
+      if (box) box.innerHTML = `<span class="slot-num">${badgeLabel}</span><div class="img-placeholder"><div class="ph">⟳</div><div>Subiendo…</div></div>`;
+      const { path, dataUrl } = await ghUploadImageFile(file);
       document.getElementById(`slot-url-${i}`).value = path;
-      // Vista previa con la imagen local (en la web aparece al terminar de publicar)
-      if (box) box.innerHTML = `<span class="slot-num">${i + 1}</span><img src="${dataUrl}" alt="" />`;
-      showToast('✓ Foto subida. Recordá guardar el producto.', 'success');
+      if (box) box.innerHTML = `<span class="slot-num">${badgeLabel}</span><img src="${dataUrl}" alt="" />${renderSlotControlsHtml(i)}`;
+      showToast('✓ Foto subida. Recordá pulsar "Guardar Producto".', 'success');
     } catch (err) {
       console.error(err);
       if (box) updateSlotPreview(i);
@@ -2814,25 +3266,170 @@ function ghPickPhoto(i) {
   };
   input.click();
 }
-// Agrega el botón 📷 a cada casilla de foto (sin modificar las casillas existentes)
-const _buildImageSlotsOriginal = buildImageSlots;
-buildImageSlots = function() {
-  _buildImageSlotsOriginal.apply(this, arguments);
-  document.querySelectorAll('#image-slots .image-slot').forEach(slot => {
-    const i = parseInt(slot.id.replace('slot-', ''), 10);
-    const row = slot.querySelector('.slot-input-row');
-    if (!row || row.querySelector('.gh-upload-btn')) return;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'slot-clear-btn gh-upload-btn';
-    btn.title = 'Subir foto desde el dispositivo';
-    btn.textContent = '📷';
-    btn.onclick = () => ghPickPhoto(i);
-    row.insertBefore(btn, row.firstChild);
-  });
-};
 
-/* ---------- Ventana de conexión con GitHub ---------- */
+function ghPickMultiplePhotos() {
+  if (!ghIsConfigured()) {
+    showToast('Primero conectá GitHub para subir fotos desde tu dispositivo.', 'info');
+    ghOpenConfig();
+    return;
+  }
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.multiple = true;
+  input.onchange = async () => {
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    const urls = getSlotUrls(true);
+    let okCount = 0;
+    showToast(`Subiendo ${files.length} foto(s)… no cierres la ventana.`, 'info');
+    for (let idx = 0; idx < files.length; idx++) {
+      try {
+        const { path, dataUrl } = await ghUploadImageFile(files[idx]);
+        urls.push(path);
+        okCount++;
+        setSlotUrls(urls);
+        const slotIdx = urls.length - 1;
+        const box = document.getElementById(`slot-preview-${slotIdx}`);
+        if (box) {
+          const badgeLabel = slotIdx === 0 ? '1 · Portada' : `${slotIdx + 1}`;
+          box.innerHTML = `<span class="slot-num">${badgeLabel}</span><img src="${dataUrl}" alt="" />${renderSlotControlsHtml(slotIdx)}`;
+        }
+      } catch (err) {
+        console.error(err);
+        showToast(`Error subiendo ${files[idx].name}: ${err.message}`, 'error');
+      }
+    }
+    if (okCount > 0) showToast(`✓ ${okCount} foto(s) subida(s). Pulsá "Guardar Producto" para aplicar.`, 'success');
+  };
+  input.click();
+}
+
+function ghPick360Frames() {
+  if (!ghIsConfigured()) {
+    showToast('Primero conectá GitHub para subir fotos 360°.', 'info');
+    ghOpenConfig();
+    return;
+  }
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.multiple = true;
+  input.onchange = async () => {
+    const files = Array.from(input.files || []).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    if (!files.length) return;
+    const ta = document.getElementById('ed-frames360');
+    let okCount = 0;
+    showToast(`Subiendo ${files.length} frame(s) 360°…`, 'info');
+    for (const file of files) {
+      try {
+        const { path } = await ghUploadImageFile(file);
+        ta.value = (ta.value.trim() ? ta.value.trim() + '\n' : '') + path;
+        update360Preview();
+        okCount++;
+      } catch (err) {
+        showToast(`Error con ${file.name}: ${err.message}`, 'error');
+      }
+    }
+    if (okCount > 0) showToast(`✓ ${okCount} frame(s) 360° subidos. Pulsá "Guardar Producto".`, 'success');
+  };
+  input.click();
+}
+
+function ghPickConfigPhoto(kind) {
+  if (!ghIsConfigured()) {
+    showToast('Primero conectá GitHub para subir imágenes.', 'info');
+    ghOpenConfig();
+    return;
+  }
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*';
+  input.onchange = async () => {
+    const file = input.files && input.files[0];
+    if (!file) return;
+    try {
+      showToast('Subiendo imagen…', 'info');
+      const isLogo = kind === 'logo';
+      const targetPath = isLogo ? `assets/logo-${Date.now().toString(36)}.jpg` : null;
+      const { path, dataUrl } = await ghUploadImageFile(file, targetPath, isLogo ? 600 : 1600, isLogo ? 0.88 : 0.82);
+      setCfgImage(kind, path);
+      const prev = document.getElementById(isLogo ? 'cfg-logo-preview' : 'cfg-hero-preview');
+      if (prev) { prev.src = dataUrl; prev.style.opacity = '1'; }
+      showToast('✓ Imagen subida. Pulsá Guardar para publicarla en la portada.', 'success');
+    } catch (err) {
+      showToast(err.message || 'No se pudo subir la imagen.', 'error');
+    }
+  };
+  input.click();
+}
+
+/* ---------- Selector visual de fotos ya subidas ---------- */
+async function openRepoImagePicker(onSelect) {
+  let ov = document.getElementById('repo-picker-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'repo-picker-overlay';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov) ov.style.display = 'none'; });
+  }
+  // Recolectar rutas locales de todos los productos + hero/logo
+  const set = new Set();
+  if (adminData.settings?.heroImage) set.add(String(adminData.settings.heroImage).replace(/\\/g, '/'));
+  if (adminData.settings?.logoImage) set.add(String(adminData.settings.logoImage).replace(/\\/g, '/'));
+  (adminData.products || []).forEach(p => (p.images || []).forEach(u => { if (u) set.add(String(u).replace(/\\/g, '/')); }));
+
+  const renderGrid = (paths, note = '') => {
+    const gridHtml = paths.length
+      ? paths.map(u => `
+          <div class="repo-gallery-item" data-url="${escHtml(u)}">
+            <img src="${escHtml(u)}" loading="lazy" alt="" onerror="this.style.opacity='.25'" />
+            <span title="${escHtml(u)}">${escHtml(u.split('/').pop())}</span>
+          </div>`).join('')
+      : '<p style="color:var(--gray);font-size:.85rem;padding:12px;">No hay fotos cargadas todavía.</p>';
+    ov.innerHTML = `
+      <div style="background:#fff;border-radius:14px;max-width:680px;width:100%;padding:20px;box-shadow:0 24px 64px rgba(0,0,0,.32);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div>
+            <h3 style="margin:0;font-size:1.05rem;">🖼 Elegir foto del catálogo</h3>
+            <p style="margin:2px 0 0;font-size:.76rem;color:var(--gray);">${note || 'Tocá una foto para usarla al instante sin volver a subirla.'}</p>
+          </div>
+          <button type="button" class="editor-close" onclick="document.getElementById('repo-picker-overlay').style.display='none'">✕</button>
+        </div>
+        <div class="repo-gallery-grid">${gridHtml}</div>
+      </div>`;
+    ov.querySelectorAll('.repo-gallery-item').forEach(el => {
+      el.onclick = () => {
+        const chosen = el.getAttribute('data-url');
+        ov.style.display = 'none';
+        if (onSelect && chosen) onSelect(chosen);
+      };
+    });
+  };
+
+  renderGrid(Array.from(set), ghIsConfigured() ? 'Cargando también fotos de GitHub…' : '');
+  ov.style.display = 'flex';
+
+  // Si GitHub está conectado, listar assets/bolsos para mostrar fotos recién subidas aunque aún no estén en products.js
+  if (ghIsConfigured()) {
+    try {
+      const c = ghGetConfig();
+      const res = await fetch(`${ghApiUrl('assets/bolsos')}?ref=${encodeURIComponent(c.branch || 'main')}&t=${Date.now()}`, { headers: ghHeaders(), cache: 'no-store' });
+      if (res.ok) {
+        const items = await res.json();
+        if (Array.isArray(items)) {
+          items.forEach(it => {
+            if (it.type === 'file' && /\.(jpg|jpeg|png|webp)$/i.test(it.name)) set.add(it.path);
+          });
+          renderGrid(Array.from(set), 'Tocá cualquier foto para seleccionarla.');
+        }
+      }
+    } catch(e) {}
+  }
+}
+
+/* ---------- Ventana de conexión con GitHub (mejorada y fácil) ---------- */
 function ghOpenConfig() {
   const c = ghGetConfig() || {};
   let ov = document.getElementById('gh-config-overlay');
@@ -2841,37 +3438,74 @@ function ghOpenConfig() {
     ov.id = 'gh-config-overlay';
     ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;';
     ov.innerHTML = `
-      <div style="background:#fff;border-radius:12px;max-width:440px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-size:.9rem;">
-        <h3 style="margin:0 0 6px;font-size:1.1rem;">🌐 Conectar la web</h3>
-        <p style="margin:0 0 14px;color:#6e5a51;font-size:.8rem;line-height:1.5;">Se llena una sola vez en este dispositivo. Los cambios del admin se publicarán solos en la página.</p>
-        <label class="form-label">Usuario de GitHub</label>
-        <input class="form-control" id="gh-owner" placeholder="ej. ambarbolsos" style="margin-bottom:10px" />
-        <label class="form-label">Nombre del repositorio</label>
-        <input class="form-control" id="gh-repo" placeholder="ej. ambar-catalogo" style="margin-bottom:10px" />
-        <label class="form-label">Rama</label>
+      <div style="background:#fff;border-radius:14px;max-width:480px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);font-size:.9rem;max-height:92vh;overflow-y:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <h3 style="margin:0;font-size:1.1rem;">🚀 Publicación automática (Sin push manual)</h3>
+          <button type="button" class="editor-close" id="gh-close-x">✕</button>
+        </div>
+        <p style="margin:0 0 14px;color:#6e5a51;font-size:.8rem;line-height:1.5;">
+          Se configura <strong>una sola vez</strong> en este dispositivo. Después, cada foto o cambio que guardes se publica solo en tu web.
+        </p>
+
+        <div style="background:#faf5ef;border:1px solid var(--gray-light);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+          <label class="form-label">Pegar link del repositorio (opcional, rellena solo)</label>
+          <input class="form-control" id="gh-repo-url" placeholder="https://github.com/tu-usuario/ambar-catalogo" />
+        </div>
+
+        <div class="form-row" style="margin-bottom:10px;">
+          <div>
+            <label class="form-label">Usuario de GitHub</label>
+            <input class="form-control" id="gh-owner" placeholder="ej. ambarbolsos" />
+          </div>
+          <div>
+            <label class="form-label">Repositorio</label>
+            <input class="form-control" id="gh-repo" placeholder="ej. ambar-catalogo" />
+          </div>
+        </div>
+        <label class="form-label">Rama (se detecta sola si la dejás en main)</label>
         <input class="form-control" id="gh-branch" placeholder="main" style="margin-bottom:10px" />
-        <label class="form-label">Token de GitHub</label>
-        <input class="form-control" id="gh-token" type="password" placeholder="github_pat_..." style="margin-bottom:16px" />
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <label class="form-label" style="margin:0;">Token de GitHub</label>
+          <a href="https://github.com/settings/tokens/new?scopes=repo&description=Admin+AMBAR" target="_blank" rel="noopener" style="font-size:.75rem;color:var(--terracotta);font-weight:600;">🔑 Crear token rápido aquí ↗</a>
+        </div>
+        <input class="form-control" id="gh-token" type="password" placeholder="ghp_... o github_pat_..." style="margin-bottom:6px" />
+        <p style="margin:0 0 14px;font-size:.72rem;color:#6e5a51;">
+          El token queda guardado únicamente en este navegador, nunca en el código público.
+        </p>
+
         <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-          <button class="btn btn-outline" id="gh-cancel">Cancelar</button>
-          <button class="btn btn-outline" id="gh-disconnect" style="color:#c0392b">Desconectar</button>
-          <button class="btn btn-primary" id="gh-save">Guardar y probar</button>
+          <button type="button" class="btn btn-outline" id="gh-disconnect" style="color:#c0392b">Desconectar</button>
+          <button type="button" class="btn btn-outline" id="gh-pull">↻ Traer de GitHub</button>
+          <button type="button" class="btn btn-primary" id="gh-save">Guardar y probar</button>
         </div>
       </div>`;
     document.body.appendChild(ov);
     ov.addEventListener('click', e => { if (e.target === ov) ov.style.display = 'none'; });
-    ov.querySelector('#gh-cancel').onclick = () => { ov.style.display = 'none'; };
+    ov.querySelector('#gh-close-x').onclick = () => { ov.style.display = 'none'; };
+    ov.querySelector('#gh-repo-url').addEventListener('input', e => {
+      const m = e.target.value.trim().match(/github\.com\/([^/\s]+)\/([^/\s#?]+)/i);
+      if (m) {
+        ov.querySelector('#gh-owner').value = m[1];
+        ov.querySelector('#gh-repo').value  = m[2].replace(/\.git$/i, '');
+      }
+    });
     ov.querySelector('#gh-disconnect').onclick = () => {
       localStorage.removeItem(GH_CONFIG_KEY);
       ov.style.display = 'none';
       ghSetStatus('off');
       showToast('Conexión eliminada de este dispositivo.', 'info');
     };
+    ov.querySelector('#gh-pull').onclick = () => {
+      ov.style.display = 'none';
+      ghSyncFromRemote(false);
+    };
     ov.querySelector('#gh-save').onclick = async () => {
+      const prevCfg = ghGetConfig() || {};
       const cfg = {
         owner: ov.querySelector('#gh-owner').value.trim(),
-        repo: ov.querySelector('#gh-repo').value.trim(),
-        branch: ov.querySelector('#gh-branch').value.trim() || 'main',
+        repo: ov.querySelector('#gh-repo').value.trim().replace(/\.git$/i, ''),
+        branch: ov.querySelector('#gh-branch').value.trim(),
         token: ov.querySelector('#gh-token').value.trim()
       };
       if (!cfg.owner || !cfg.repo || !cfg.token) { showToast('Completá usuario, repositorio y token.', 'error'); return; }
@@ -2881,8 +3515,15 @@ function ghOpenConfig() {
         if (!res.ok) throw new Error(ghErrorText(res.status));
         const info = await res.json();
         if (info.permissions && info.permissions.push === false) throw new Error(ghErrorText(403));
+        if (info.default_branch && (!prevCfg.branch || cfg.branch === 'main')) {
+          cfg.branch = info.default_branch;
+        } else if (!cfg.branch) {
+          cfg.branch = 'main';
+        }
+        localStorage.setItem(GH_CONFIG_KEY, JSON.stringify(cfg));
         ov.style.display = 'none';
-        showToast('✓ Conectado con GitHub.', 'success');
+        showToast(`✓ Conectado a ${cfg.owner}/${cfg.repo} (${cfg.branch}).`, 'success');
+        await ghSyncFromRemote(true);
         ghPublishNow(false);
       } catch (err) {
         ghSetStatus('error');
@@ -2890,6 +3531,7 @@ function ghOpenConfig() {
       }
     };
   }
+  ov.querySelector('#gh-repo-url').value = (c.owner && c.repo) ? `https://github.com/${c.owner}/${c.repo}` : '';
   ov.querySelector('#gh-owner').value = c.owner || '';
   ov.querySelector('#gh-repo').value = c.repo || '';
   ov.querySelector('#gh-branch').value = c.branch || 'main';
@@ -2905,15 +3547,21 @@ renderTopbarActions = function(view) {
   if (!bar) return;
   const pub = document.createElement('button');
   pub.className = 'btn btn-primary';
-  pub.title = 'Publicar los cambios en la página web';
+  pub.title = 'Publicar los cambios en la página web ahora';
   pub.textContent = '🚀 Publicar';
   pub.onclick = () => ghPublishNow(true);
   bar.insertBefore(pub, bar.firstChild);
   ghSetStatus(ghIsConfigured() ? 'idle' : 'off');
 };
 
-// La publicación automática se activa después de cargar (no al abrir el admin)
-document.addEventListener('DOMContentLoaded', () => setTimeout(() => { ghAutoReady = true; }, 0));
+// Al cargar el admin: activar auto-publicación y traer cambios de GitHub si otro dispositivo publicó algo más nuevo
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    ghAutoReady = true;
+    ghSetStatus(ghIsConfigured() ? 'idle' : 'off');
+    if (ghIsConfigured()) ghSyncFromRemote(true);
+  }, 50);
+});
 
 
 /* ===================================================
