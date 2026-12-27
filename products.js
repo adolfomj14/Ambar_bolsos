@@ -1,7 +1,7 @@
 /**
  * ÁMBAR — Bolsos & Carteras
  * Generado por el Panel de Administración ÁMBAR
- * Fecha: 26/12/2026, 10:40:47
+ * Fecha: 26/12/2026, 10:40:49
  *
  * Para actualizar el catálogo:
  * 1. Descargá este archivo
@@ -9,7 +9,7 @@
  */
 
 window.CATALOG_DATA = {
-  _savedAt: 1798342845821,
+  _savedAt: 1798342848189,
   settings: {
     brandName: "ÁMBAR",
     tagline: "Colección 2026",
@@ -116,7 +116,7 @@ window.CATALOG_DATA = {
       discount: 0,
       promoPrice: null,
       stock: 1,
-      visible: false,
+      visible: true,
       desc: "Elegancia para todos los días. Una cartera cómoda y espaciosa para llevar al hombro, con detalles texturizados y toques dorados. Práctica, versátil y pensada para acompañarte a donde vayas sin esfuerzo.",
       material: [
         "Sintético",
