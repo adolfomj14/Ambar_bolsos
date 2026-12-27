@@ -1,7 +1,7 @@
 /**
  * ÁMBAR — Bolsos & Carteras
  * Generado por el Panel de Administración ÁMBAR
- * Fecha: 26/12/2026, 10:38:21
+ * Fecha: 26/12/2026, 10:39:43
  *
  * Para actualizar el catálogo:
  * 1. Descargá este archivo
@@ -9,7 +9,7 @@
  */
 
 window.CATALOG_DATA = {
-  _savedAt: 1794959296010,
+  _savedAt: 1798342782435,
   settings: {
     brandName: "ÁMBAR",
     tagline: "Colección 2026",
@@ -346,8 +346,8 @@ window.CATALOG_DATA = {
       category: "Bolso de mano",
       badge: "New",
       price: 40000,
-      discount: 0,
-      promoPrice: null,
+      discount: 25,
+      promoPrice: 30000,
       stock: null,
       visible: true,
       desc: "Este bolso destaca por su diseño elegante con detalles dorados y una hebilla frontal distintiva. Por dentro es súper práctico: cuenta con tres compartimentos amplios y un bolsillo secreto en el medio, perfecto para mantener tus monedas o pertenencias más pequeñas organizadas y seguras. ¡El accesorio ideal para lucir impecable a donde vayas!",
