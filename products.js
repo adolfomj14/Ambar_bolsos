@@ -1,7 +1,7 @@
 /**
  * ÁMBAR — Bolsos & Carteras
  * Generado por el Panel de Administración ÁMBAR
- * Fecha: 26/12/2026, 10:40:49
+ * Fecha: 26/12/2026, 10:41:15
  *
  * Para actualizar el catálogo:
  * 1. Descargá este archivo
@@ -9,7 +9,7 @@
  */
 
 window.CATALOG_DATA = {
-  _savedAt: 1798342848189,
+  _savedAt: 1798342874221,
   settings: {
     brandName: "ÁMBAR",
     tagline: "Colección 2026",
@@ -112,7 +112,7 @@ window.CATALOG_DATA = {
       subtitle: "Una cartera cómoda y espaciosa para llevar al hombro",
       category: "Cartera",
       badge: null,
-      price: 45000,
+      price: 30000,
       discount: 0,
       promoPrice: null,
       stock: 1,
