@@ -1,7 +1,7 @@
 /**
  * ÁMBAR — Bolsos & Carteras
  * Generado por el Panel de Administración ÁMBAR
- * Fecha: 17/11/2026, 06:48:21
+ * Fecha: 26/12/2026, 10:57:59
  *
  * Para actualizar el catálogo:
  * 1. Descargá este archivo
@@ -9,10 +9,11 @@
  */
 
 window.CATALOG_DATA = {
-  _savedAt: 1794959296010,
+  _savedAt: 1798342874221,
   settings: {
     brandName: "ÁMBAR",
     tagline: "Colección 2026",
+    logoImage: "assets/logo.jpg",
     heroTitle: "El bolso que complementa tu esencia",
     heroTitleHighlight: "esencia",
     heroSubtitle: "Estilo y practicidad en uno.",
@@ -111,7 +112,7 @@ window.CATALOG_DATA = {
       subtitle: "Una cartera cómoda y espaciosa para llevar al hombro",
       category: "Cartera",
       badge: null,
-      price: 45000,
+      price: 30000,
       discount: 0,
       promoPrice: null,
       stock: 1,
@@ -262,7 +263,7 @@ window.CATALOG_DATA = {
       discount: 0,
       promoPrice: null,
       stock: null,
-      visible: true,
+      visible: false,
       desc: "Este bolso estructurado y acolchado es perfecto para destacar en cualquier ocasión. Cuenta con un compartimento principal amplio y cómodo para llevar lo esencial. Además, incluye su correa ajustable y viene acompañado de una hermosa pañoleta estampada que le aporta un estilo sofisticado y moderno. ¡El accesorio ideal para elevar tus looks!",
       material: [
         "Cuerina texturizada"
@@ -290,7 +291,7 @@ window.CATALOG_DATA = {
       discount: 0,
       promoPrice: null,
       stock: null,
-      visible: true,
+      visible: false,
       desc: "Este bolso destaca por su diseño elegante con detalles dorados y una hebilla frontal distintiva. Por dentro es súper práctico: cuenta con tres compartimentos amplios y un bolsillo secreto en el medio, perfecto para mantener tus monedas o pertenencias más pequeñas organizadas y seguras. ¡El accesorio ideal para lucir impecable a donde vayas!",
       material: [
         "Cuerina texturizada"
@@ -319,7 +320,7 @@ window.CATALOG_DATA = {
       discount: 0,
       promoPrice: null,
       stock: null,
-      visible: true,
+      visible: false,
       desc: "Este bolso destaca por su diseño elegante con detalles dorados y una hebilla frontal distintiva. Por dentro es súper práctico: cuenta con tres compartimentos amplios y un bolsillo secreto en el medio, perfecto para mantener tus monedas o pertenencias más pequeñas organizadas y seguras. ¡El accesorio ideal para lucir impecable a donde vayas!",
       material: [
         "Cuerina texturizada"
@@ -345,8 +346,8 @@ window.CATALOG_DATA = {
       category: "Bolso de mano",
       badge: "New",
       price: 40000,
-      discount: 0,
-      promoPrice: null,
+      discount: 25,
+      promoPrice: 30000,
       stock: null,
       visible: true,
       desc: "Este bolso destaca por su diseño elegante con detalles dorados y una hebilla frontal distintiva. Por dentro es súper práctico: cuenta con tres compartimentos amplios y un bolsillo secreto en el medio, perfecto para mantener tus monedas o pertenencias más pequeñas organizadas y seguras. ¡El accesorio ideal para lucir impecable a donde vayas!",
@@ -405,7 +406,7 @@ window.CATALOG_DATA = {
       discount: 0,
       promoPrice: null,
       stock: null,
-      visible: true,
+      visible: false,
       desc: "Este bolso destaca por su elegante solapa de diseño curvo y herrajes dorados que le dan un toque muy chic. Por dentro es súper práctico: cuenta con tres compartimentos amplios y un bolsillo central con cierre, ideal para llevar tus monedas u objetos pequeños seguros. ¡Comodidad, tendencia y elegancia en un solo lugar!",
       material: [
         "Cuerina texturizada"
@@ -434,7 +435,7 @@ window.CATALOG_DATA = {
       discount: 0,
       promoPrice: null,
       stock: null,
-      visible: true,
+      visible: false,
       desc: "Este bolso destaca por su elegante solapa de diseño curvo y herrajes dorados que le dan un toque muy chic. Por dentro es súper práctico: cuenta con tres compartimentos amplios y un bolsillo central con cierre, ideal para llevar tus monedas u objetos pequeños seguros. ¡Comodidad, tendencia y elegancia en un solo lugar!",
       material: [
 
@@ -463,7 +464,7 @@ window.CATALOG_DATA = {
       discount: 0,
       promoPrice: null,
       stock: null,
-      visible: true,
+      visible: false,
       desc: "Brillo y elegancia en cada salida. Este bolso metalizado destaca por su original diseño con base ondulada tipo nube y una deslumbrante hebilla de pedrería al frente. Por dentro cuenta con un compartimento principal amplio y cómodo para llevar todo lo que necesitas con estilo. ¡El accesorio perfecto para robarte todas las miradas!",
       material: [
         "Cuerina texturizada"
