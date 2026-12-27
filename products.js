@@ -1,7 +1,7 @@
 /**
  * ÁMBAR — Bolsos & Carteras
  * Generado por el Panel de Administración ÁMBAR
- * Fecha: 26/12/2026, 10:39:43
+ * Fecha: 26/12/2026, 10:40:02
  *
  * Para actualizar el catálogo:
  * 1. Descargá este archivo
@@ -9,7 +9,7 @@
  */
 
 window.CATALOG_DATA = {
-  _savedAt: 1798342782435,
+  _savedAt: 1798342801411,
   settings: {
     brandName: "ÁMBAR",
     tagline: "Colección 2026",
@@ -263,7 +263,7 @@ window.CATALOG_DATA = {
       discount: 0,
       promoPrice: null,
       stock: null,
-      visible: true,
+      visible: false,
       desc: "Este bolso estructurado y acolchado es perfecto para destacar en cualquier ocasión. Cuenta con un compartimento principal amplio y cómodo para llevar lo esencial. Además, incluye su correa ajustable y viene acompañado de una hermosa pañoleta estampada que le aporta un estilo sofisticado y moderno. ¡El accesorio ideal para elevar tus looks!",
       material: [
         "Cuerina texturizada"
